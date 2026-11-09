@@ -15,39 +15,40 @@ def write(slug, data):
 def per_sec(m, secs): return f"${m*1e6/secs:,.0f}"
 
 # =============================================================== APPLE
-A = dict(rev=416161, prod=307003, serv=109158, iphone=209586, mac=33708, ipad=28023, wear=35686,
-         cogs=220960, cogs_p=194116, cogs_s=26844, gm=195201, gm_p=112887, gm_s=82314, rd=34550, sga=27601, oi=133050, oth=-321, pt=132729,
-         tax=20719, ni=112010, ocf=111482, capex=12715, div=15421, bb=90711, emp=166000)
+A = dict(rev=478834, prod=355533, serv=123301, iphone=254098, mac=37929, ipad=27929, wear=35577,
+         cogs=245232, cogs_p=215874, cogs_s=29358, gm=233602, gm_p=139659, gm_s=93943, rd=45765, sga=29774, oi=158063, oth=1174, pt=159237,
+         tax=27062, ni=132175, ocf=145097, capex=9041, div=15721, bb=86390, emp=167000)
 assert A['iphone']+A['mac']+A['ipad']+A['wear']+A['serv']==A['rev']
+assert A['prod']+A['serv']==A['rev'] and A['cogs_p']+A['cogs_s']==A['cogs'] and A['gm_p']+A['gm_s']==A['gm']
 assert A['cogs']+A['rd']+A['sga']+A['oi']==A['rev'] and A['oi']+A['oth']==A['pt'] and A['pt']-A['tax']==A['ni']
-short = A['capex']+A['div']+A['bb']-A['ocf']           # 7,365 covered from cash, securities and debt
+surplus = A['ocf']-A['capex']-A['div']-A['bb']           # 33,945 left after capex, dividends and buybacks
 APS = 31449600
 apple_src = {
- "10k": ["Apple Inc., Form 10-K for the fiscal year ended Sep 27, 2025 (filed Oct 31, 2025)", "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"],
+ "10k": ["Apple Inc., Form 10-K for the fiscal year ended Sep 26, 2026 (filed Nov 3, 2026)", "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"],
  "facts": ["SEC EDGAR XBRL companyfacts, Apple Inc. (CIK 0000320193): annual revenue and net income from each year's 10-K", "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"],
  "filings": ["SEC EDGAR: Apple Inc. filings", "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000320193&type=10-K"],
 }
 apple = {
  "type": "company", "slug": "apple", "order": 10, "live": True, "name": "Apple", "ticker_symbol": "AAPL", "legal_name": "Apple Inc.",
  "title": "How Apple makes money, live: revenue, profit and where it goes",
- "description": f"Apple's {B(A['rev'])} year as a live clock: iPhone, Mac, iPad and Services revenue, where the money goes, buybacks and dividends, per employee and by region. From the FY2025 10-K.",
+ "description": f"Apple's {B(A['rev'])} year as a live clock: iPhone, Mac, iPad and Services revenue, where the money goes, buybacks and dividends, per employee and by region. From the FY2026 10-K.",
  "tagline": f"The iPhone is half of sales, but Services is {P(A['serv'],A['rev'],0)} of revenue and {P(A['gm_s'],A['gm'],0)} of gross profit.",
- "card_stat": {"label": "Revenue per second", "value": per_sec(A['rev'], APS), "note": "FY2025 10-K average"},
- "as_of": "Fiscal year ended Sep 27, 2025 (10-K filed Oct 31, 2025)",
+ "card_stat": {"label": "Revenue per second", "value": per_sec(A['rev'], APS), "note": "FY2026 10-K average"},
+ "as_of": "Fiscal year ended Sep 26, 2026 (10-K filed Nov 3, 2026)",
  "sources": apple_src,
  "sections": [
   {"id": "ticker", "title": "Apple, live", "blocks": [
-    {"type": "ticker", "period_seconds": APS, "period_label": "FY2025 (364 days)", "label": "projected from annual 10-K averages",
+    {"type": "ticker", "period_seconds": APS, "period_label": "FY2026 (364 days)", "label": "projected from annual 10-K averages",
      "counters": [
        {"id": "rev", "label": "Revenue", "annual": V(A['rev']), "unit": "usd", "hero": True},
        {"id": "ni", "label": "Net income (profit)", "annual": V(A['ni']), "unit": "usd"},
        {"id": "bb", "label": "Share buybacks", "annual": V(A['bb']), "unit": "usd"},
        {"id": "div", "label": "Dividends paid", "annual": V(A['div']), "unit": "usd"}],
-     "note": f"Each counter = FY2025 total from the 10-K ÷ {APS:,} seconds (364 days, the 52-week fiscal year). These are averages, not real-time sales. Buybacks and dividends are the cash paid in the cash flow statement. [[10k]]",
-     "facts": [["Employees", "~166,000"], ["Quarterly dividend", "$0.26"], ["Cash & securities", "$132.4B"], ["Diluted EPS", "$7.46"]]}
+     "note": f"Each counter = FY2026 total from the 10-K ÷ {APS:,} seconds (364 days, the 52-week fiscal year). These are averages, not real-time sales. Buybacks and dividends are the cash paid in the cash flow statement. [[10k]]",
+     "facts": [["Employees", "~167,000"], ["Quarterly dividend", "$0.27"], ["Cash & securities", "$136.9B"], ["Diluted EPS", "$8.98"]]}
   ]},
-  {"id": "flow", "title": "Money in, money out", "lede": "Every dollar of FY2025 revenue, from where it came to where it went. Values in US$ billions.", "blocks": [
-    {"type": "sankey", "title": "Income statement, FY2025", "unit": "B", "scale": 1e-3,
+  {"id": "flow", "title": "Money in, money out", "lede": "Every dollar of FY2026 revenue, from where it came to where it went. Values in US$ billions.", "blocks": [
+    {"type": "sankey", "title": "Income statement, FY2026", "unit": "B", "scale": 1e-3,
      "nodes": [
        {"id": "ip", "label": "iPhone", "col": 0, "kind": "in"}, {"id": "mac", "label": "Mac", "col": 0, "kind": "in"},
        {"id": "ipad", "label": "iPad", "col": 0, "kind": "in"}, {"id": "wh", "label": "Wearables, Home & Accessories", "col": 0, "kind": "in"},
@@ -55,66 +56,68 @@ apple = {
        {"id": "rev", "label": "Total revenue", "col": 1, "kind": "mid"},
        {"id": "cs", "label": "Cost of sales", "col": 2, "kind": "cost"}, {"id": "rd", "label": "Research & development", "col": 2, "kind": "cost"},
        {"id": "sga", "label": "Selling, general & admin", "col": 2, "kind": "cost"}, {"id": "oi", "label": "Operating income", "col": 2, "kind": "profit"},
-       {"id": "pt", "label": "Pre-tax income", "col": 3, "kind": "profit"}, {"id": "oth", "label": "Other expense, net", "col": 3, "kind": "cost"},
+       {"id": "oth", "label": "Other income, net", "col": 2, "kind": "in"},
+       {"id": "pt", "label": "Pre-tax income", "col": 3, "kind": "profit"},
        {"id": "tax", "label": "Income tax", "col": 4, "kind": "cost"}, {"id": "ni", "label": "Net income", "col": 4, "kind": "profit"}],
      "links": [["ip","rev",A['iphone']],["mac","rev",A['mac']],["ipad","rev",A['ipad']],["wh","rev",A['wear']],["sv","rev",A['serv']],
                ["rev","cs",A['cogs']],["rev","rd",A['rd']],["rev","sga",A['sga']],["rev","oi",A['oi']],
-               ["oi","pt",A['pt']],["oi","oth",-A['oth']],["pt","tax",A['tax']],["pt","ni",A['ni']]],
-     "note": f"US$ millions from the 10-K: 209,586 + 33,708 + 28,023 + 35,686 + 109,158 = 416,161 net sales. Cost of sales 220,960 (products 194,116, services 26,844). Operating income 133,050 less other expense, net 321 = pre-tax 132,729 (derived); tax 20,719; net income 112,010. [[10k]]"},
-    {"type": "sankey", "title": "Where the cash went, FY2025", "unit": "B", "scale": 1e-3,
+               ["oi","pt",A['oi']],["oth","pt",A['oth']],["pt","tax",A['tax']],["pt","ni",A['ni']]],
+     "note": f"US$ millions from the 10-K: 254,098 + 37,929 + 27,929 + 35,577 + 123,301 = 478,834 net sales. Cost of sales 245,232 (products 215,874, services 29,358). Operating income 158,063 plus other income, net 1,174 = pre-tax 159,237; tax 27,062; net income 132,175. [[10k]]"},
+    {"type": "sankey", "title": "Where the cash went, FY2026", "unit": "B", "scale": 1e-3,
      "nodes": [
        {"id": "ocf", "label": "Operating cash flow", "col": 0, "kind": "mid"},
-       {"id": "gap", "label": "Drawn from cash, securities & debt", "col": 0, "kind": "in"},
        {"id": "capex", "label": "Capex (property, plant & equipment)", "col": 1, "kind": "cost"},
-       {"id": "div", "label": "Dividends", "col": 1, "kind": "key"}, {"id": "bb", "label": "Buybacks", "col": 1, "kind": "key"}],
-     "links": [["ocf","capex",A['capex']],["ocf","div",A['div']],["ocf","bb",A['ocf']-A['capex']-A['div']],["gap","bb",short]],
-     "note": f"Operating cash flow 111,482; capex 12,715; dividends and dividend equivalents 15,421; common stock repurchased 90,711 (cash basis; the 10-K MD&A says $89.3B of shares repurchased, 402 million shares). Apple paid out {short:,} more than it generated: 12,715 + 15,421 + 90,711 − 111,482 = {short:,} (derived), funded from cash, marketable securities and net debt activity. [[10k]]"},
+       {"id": "div", "label": "Dividends", "col": 1, "kind": "key"}, {"id": "bb", "label": "Buybacks", "col": 1, "kind": "key"},
+       {"id": "left", "label": "Left after capex, dividends & buybacks †", "col": 1, "kind": "profit"}],
+     "links": [["ocf","capex",A['capex']],["ocf","div",A['div']],["ocf","bb",A['bb']],["ocf","left",surplus]],
+     "note": f"Operating cash flow 145,097; capex 9,041; dividends and dividend equivalents 15,721; common stock repurchased 86,390 (cash basis; the 10-K MD&A says $85.8B of shares repurchased, 297 million shares). After those three uses, {surplus:,} remained (145,097 − 9,041 − 15,721 − 86,390, derived). [[10k]]"},
     {"type": "stats", "items": [
-       ["Gross margin", P(A['gm'],A['rev']), "195,201 ÷ 416,161 [[10k]]"],
-       ["Operating margin", P(A['oi'],A['rev']), "133,050 ÷ 416,161 (derived) [[10k]]"],
-       ["Effective tax rate", "15.6%", "24.1% a year earlier, which included a State Aid charge [[10k]]"],
-       ["Free cash flow", B(A['ocf']-A['capex']), "111,482 − 12,715 (derived) [[10k]]"]]}
+       ["Gross margin", P(A['gm'],A['rev']), "233,602 ÷ 478,834 [[10k]]"],
+       ["Operating margin", P(A['oi'],A['rev']), "158,063 ÷ 478,834 (derived) [[10k]]"],
+       ["Effective tax rate", "17.0%", "15.6% a year earlier [[10k]]"],
+       ["Free cash flow", B(A['ocf']-A['capex']), "145,097 − 9,041 (derived) [[10k]]"]]}
   ]},
-  {"id": "employees", "title": "Per employee", "lede": "About 166,000 full-time equivalent employees at fiscal year-end. [[10k]]", "blocks": [
+  {"id": "employees", "title": "Per employee", "lede": "About 167,000 full-time equivalent employees at fiscal year-end. [[10k]]", "blocks": [
     {"type": "stats", "items": [
-       ["Revenue per employee", K(A['rev'],A['emp']).replace('K','K'), "416,161M ÷ 166,000 [[10k]]"],
+       ["Revenue per employee", K(A['rev'],A['emp']).replace('K','K'), "478,834M ÷ 167,000 [[10k]]"],
        ["Profit per employee", K(A['ni'],A['emp']), "Net income ÷ employees [[10k]]"],
        ["Operating income per employee", K(A['oi'],A['emp']), "[[10k]]"],
-       ["R&D per employee", K(A['rd'],A['emp']), "34,550M ÷ 166,000 [[10k]]"],
+       ["R&D per employee", K(A['rd'],A['emp']), "45,765M ÷ 167,000 [[10k]]"],
        ["Avg. hourly wage", "Not disclosed", "The 10-K gives headcount only, no pay data [[10k]]"]]}
   ]},
   {"id": "geography", "title": "Where the money comes from", "lede": "Apple reports five geographic segments, and sales by product category. It does not disclose revenue by US state.", "blocks": [
-    {"type": "bars", "title": "Net sales by product category, FY2025", "unit": "usd", "items": [
-       ["iPhone", V(A['iphone'])], ["Services", V(A['serv'])], ["Wearables, Home & Accessories", V(A['wear'])], ["Mac", V(A['mac'])], ["iPad", V(A['ipad'])]], "src": ["10k"]},
-    {"type": "bars", "title": "Net sales by region, FY2025", "unit": "usd", "items": [
-       ["Americas", V(178353)], ["Europe (incl. India, Middle East, Africa)", V(111032)], ["Greater China", V(64377)], ["Rest of Asia Pacific", V(33696)], ["Japan", V(28703)]], "src": ["10k"]},
-    {"type": "table", "title": "Segments, FY2025", "cols": ["Segment", "Net sales", "Operating income", "Margin"], "align": "lrrr",
-     "rows": [["Americas", "$178.4B", "$72.5B", P(72480,178353)], ["Europe", "$111.0B", "$47.7B", P(47739,111032)], ["Greater China", "$64.4B", "$26.9B", P(26917,64377)],
-              ["Japan", "$28.7B", "$14.0B", P(13955,28703)], ["Rest of Asia Pacific", "$33.7B", "$14.6B", P(14586,33696)]],
-     "src": ["10k"], "note": "Segment operating income excludes R&D ($34.6B) and general & administrative ($8.1B), which are held at corporate. Margins are derived. [[10k]]"},
+    {"type": "bars", "title": "Net sales by product category, FY2026", "unit": "usd", "items": [
+       ["iPhone", V(A['iphone'])], ["Services", V(A['serv'])], ["Mac", V(A['mac'])], ["Wearables, Home & Accessories", V(A['wear'])], ["iPad", V(A['ipad'])]], "src": ["10k"]},
+    {"type": "bars", "title": "Net sales by region, FY2026", "unit": "usd", "items": [
+       ["Americas", V(198083)], ["Europe (incl. India, Middle East, Africa)", V(127604)], ["Greater China", V(82378)], ["Rest of Asia Pacific", V(39861)], ["Japan", V(30908)]], "src": ["10k"]},
+    {"type": "table", "title": "Segments, FY2026", "cols": ["Segment", "Net sales", "Operating income", "Margin"], "align": "lrrr",
+     "rows": [["Americas", "$198.1B", "$86.0B", P(86008,198083)], ["Europe", "$127.6B", "$58.1B", P(58098,127604)], ["Greater China", "$82.4B", "$35.3B", P(35326,82378)],
+              ["Japan", "$30.9B", "$14.7B", P(14650,30908)], ["Rest of Asia Pacific", "$39.9B", "$18.4B", P(18386,39861)]],
+     "src": ["10k"], "note": "Segment operating income excludes R&D ($45.8B) and general & administrative ($8.6B), which are held at corporate. Selling and marketing is allocated to segments. Margins are derived. [[10k]]"},
     {"type": "table", "title": "By country", "cols": ["", "Net sales", "Share", "Long-lived assets"], "align": "lrrr", "compact": True,
-     "rows": [["United States", "$151.8B", P(151790,A['rev']), "$40.3B"], ["China (incl. Hong Kong, Taiwan)", "$64.4B", P(64377,A['rev']), "$3.6B"], ["Other countries", "$200.0B", P(199994,A['rev']), "$5.9B"]],
-     "src": ["10k"], "note": "Only the US and China are 10% or more of sales, so only they are broken out. Share is derived. [[10k]]"}
+     "rows": [["United States", "$167.7B", P(167746,A['rev']), "$41.4B"], ["China (incl. Hong Kong, Taiwan)", "$82.4B", P(82378,A['rev']), "n/a"], ["Other countries", "$228.7B", P(228710,A['rev']), "$10.7B"]],
+     "src": ["10k"], "note": "Only the US and China are 10% or more of sales, so only they are broken out for net sales. Long-lived assets are disclosed as US vs. other countries only. Share is derived. [[10k]]"}
   ]},
   {"id": "decisions", "title": "The decisions behind the numbers", "blocks": [
     {"type": "cards", "items": [
       {"kicker": "Services", "big": P(A['gm_s'],A['gm'],0), "title": f"of gross profit from {P(A['serv'],A['rev'],0)} of revenue",
-       "text": f"Services sales were $109.2B (up 14%) with a 75.4% gross margin, against 36.8% for products. That is $82.3B of the $195.2B total gross margin (derived). The 10-K credits advertising, the App Store and cloud services for the growth.", "src": ["10k"]},
-      {"kicker": "Buybacks", "big": "$89.3B", "title": "of stock repurchased in FY2025",
-       "text": "402 million shares retired. In May 2025 Apple announced a new $100B program and raised the quarterly dividend from $0.25 to $0.26. Cash returned (buybacks 90.7B + dividends 15.4B) was 95% of net income (derived).", "src": ["10k"]},
-      {"kicker": "Greater China", "big": "−4%", "title": "sales fell to $64.4B",
-       "text": "Greater China net sales were $72.6B in FY2023, $67.0B in FY2024 and $64.4B in FY2025, now 15% of the total (derived). The 10-K attributes the FY2025 drop mainly to lower iPhone sales.", "src": ["10k"]},
+       "text": f"Services sales were $123.3B (up 13%) with a 76.2% gross margin, against 39.3% for products. That is $93.9B of the $233.6B total gross margin (derived). The 10-K credits advertising and cloud services for the growth.", "src": ["10k"]},
+      {"kicker": "Buybacks", "big": "$85.8B", "title": "of stock repurchased in FY2026",
+       "text": "297 million shares retired. In April 2026 Apple announced a new $100B program and raised the quarterly dividend from $0.26 to $0.27. Cash returned (buybacks 86.4B + dividends 15.7B) was 77% of net income (derived).", "src": ["10k"]},
+      {"kicker": "Greater China", "big": "+28%", "title": "sales rose to $82.4B",
+       "text": "Greater China net sales were $67.0B in FY2024, $64.4B in FY2025 and $82.4B in FY2026, now 17% of the total (derived). The 10-K attributes the FY2026 rise mainly to higher iPhone and Mac sales.", "src": ["10k"]},
       {"kicker": "Research and development", "big": P(A['rd'],A['rev']), "title": "of revenue goes to R&D",
-       "text": "R&D was $34.6B, up 10%, and R&D plus SG&A ($62.2B) was 14.9% of revenue (derived). Cost of sales alone took 53%.", "src": ["10k"]},
-      {"kicker": "Taxes", "big": "15.6%", "title": "effective tax rate, versus 24.1% a year earlier",
-       "text": "FY2024's rate included the State Aid Decision charge. The 10-K says the provision fell $10.7B year over year on that item. Cash taxes paid were $43.4B in FY2025.", "src": ["10k"]}
+       "text": "R&D was $45.8B, up 32%, and R&D plus SG&A ($75.5B) was 15.8% of revenue (derived). The 10-K cites higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses. Cost of sales alone took 51%.", "src": ["10k"]},
+      {"kicker": "Taxes", "big": "17.0%", "title": "effective tax rate, versus 15.6% a year earlier",
+       "text": "The 10-K says the rate rose mainly on a higher effective tax rate on foreign earnings and foreign currency loss regulations. Cash taxes paid were $34.6B in FY2026.", "src": ["10k"]}
     ]}
   ]},
   {"id": "timeline", "title": "Five years of results", "lede": "Revenue and net income by fiscal year, from the 10-Ks.", "blocks": [
     {"type": "timeline", "items": [
-      tl("FY2021", "Revenue $365.8B, net income $94.7B.", ["facts"]), tl("FY2022", "Revenue $394.3B, net income $99.8B. Buybacks $89.4B, dividends $14.8B.", ["facts"]),
+      tl("FY2022", "Revenue $394.3B, net income $99.8B. Buybacks $89.4B, dividends $14.8B.", ["facts"]),
       tl("FY2023", "Revenue $383.3B (down 3%), net income $97.0B. Buybacks $77.6B.", ["10k", "facts"]), tl("FY2024", "Revenue $391.0B, net income $93.7B after the State Aid charge. Buybacks $94.9B.", ["10k"]),
-      tl("FY2025", "Revenue $416.2B (up 6%), net income $112.0B, a five-year high. Buybacks $90.7B, dividends $15.4B.", ["10k"])]}
+      tl("FY2025", "Revenue $416.2B (up 6%), net income $112.0B. Buybacks $90.7B, dividends $15.4B.", ["10k"]),
+      tl("FY2026", "Revenue $478.8B (up 15%), net income $132.2B, a five-year high. Buybacks $86.4B, dividends $15.7B.", ["10k"])]}
   ]},
  ]}
 write('apple', apple)
